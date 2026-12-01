@@ -29,13 +29,30 @@ Pistas:
 
 ## Fase 1 · Limpieza (sesión 12)
 
-- [ ] 1. Escribir y revisar los tests de aceptación de la fase 1 (R8-R10)
-- [ ] 2. Implementar `limpiar_objetivo()` para eliminar las filas retiradas (R8)
-- [ ] 3. Implementar la corrección de `superficie_construida` dentro del Pipeline de L1 (R9)
-- [ ] 4. Añadir y comparar la estrategia L1 frente a E1 en `experimentos.csv` (R10)
-- [ ] 5. Actualizar la fase 1 de `SPECS.md` con las cifras y la conclusión de L1
+- [x] 1. Escribir y revisar los tests de aceptación de la fase 1 (R8-R10)
+  - Agente: añadidos los tests CA9-CA11 en `tests/acceptance/test_limpieza.py`. La ejecución dirigida da 2 fallos esperados (R8 y falta L1) y CA11 pasa; `uv run pytest -q` da 5 fallos: esos 2 y los CM1, CM5 y CM6 ya pendientes de otras fases.
+  - Verificado por: @jesgonz · aprobó CA9-CA11.
+- [x] 2. Implementar `limpiar_objetivo()` para eliminar las filas retiradas (R8)
+  - Agente: filtra las filas `retirada` sin alterar columnas ni índices; CA9 pasa. La suite completa: 10 pasan y 4 fallan (CM1, CM5, CM6 y CA10; este último queda pendiente de L1).
+  - Verificado por:
+- [x] 3. Implementar la corrección de `superficie_construida` dentro del Pipeline de L1 (R9)
+  - Agente: CA9-CA11 pasan en la ejecución dirigida; el Pipeline de L1 corrige solo cuando la superficie construida es 0 o supera 500 y la útil es positiva. La suite completa: 11 pasan y fallan CM1, CM5 y CM6, pendientes de otras fases.
+  - Verificado por:
+- [x] 4. Añadir y comparar la estrategia L1 frente a E1 en `experimentos.csv` (R10)
+  - Agente: experimento ejecutado; L1 reduce el MAE medio en 18.305,55 € y mejora en 5 de 5 particiones. La decisión formal de aceptación queda en manos del equipo.
+  - Verificado por:
+- [x] 5. Actualizar la fase 1 de `SPECS.md` con las cifras y la conclusión de L1
+  - Agente: comprobé que §4 y §10 registran L1 como aceptada, con MAE medio de 107.797 €, mejora de 18.306 € y 5 de 5 particiones.
+  - Verificado por:
 
 ## Fase 2 · Transformaciones (sesión 12)
+
+- [x] 6. Escribir los tests de aceptación de T2; una persona del equipo los revisa antes de implementar (R11-R12, CA5-CA8)
+  - Agente: añadidos CA5-CA8 en `tests/acceptance/test_transformaciones.py`; tras implementar T2, los cuatro pasan.
+  - Verificado por: @jesgonz · confirmó que CA5-CA8 corresponden a SPECS.md.
+- [x] 7. Implementar T2 y compararla con E1 en `experimentos.csv`; el equipo decide si se acepta (R11-R12, CA5-CA8)
+  - Agente: añadida la categorización y codificación one-hot dentro del Pipeline; CA5-CA8 pasan. El experimento mejora el MAE medio en 1.691,97 € y en 5 de 5 particiones; el equipo registró la aceptación en SPECS.md.
+  - Verificado por:
 
 ## Fase 3 · Variables nuevas (entre sesiones)
 

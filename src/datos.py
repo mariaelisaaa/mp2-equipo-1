@@ -35,15 +35,13 @@ def cargar_test() -> pd.DataFrame:
 
 
 def limpiar_objetivo(datos: pd.DataFrame) -> pd.DataFrame:
-    """Filas del entrenamiento que se usan para entrenar y para evaluar (contrato CM7).
+    """Elimina las operaciones retiradas y conserva las demás filas (R8).
 
     Se aplica ANTES de separar las particiones, así que debe decidir FILA A FILA, con reglas
     fijas que no dependan de otras filas (nada de medianas, percentiles ni medias del conjunto).
-    Puede quitar filas o corregir el precio de una fila; no puede añadir filas.
-
-    La plantilla no toca nada: qué hacer con los precios dudosos lo decide el equipo en SPECS.md.
+    No añade ni modifica filas o columnas.
     """
-    return datos
+    return datos.loc[datos["estado_operacion"] != "retirada"].copy()
 
 
 def separar(datos: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:

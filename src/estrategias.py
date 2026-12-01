@@ -6,13 +6,16 @@ que cambia UNA cosa respecto a su referencia. Su tipo es la fase de SPECS.md en 
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Callable
 
+import pandas as pd
 from sklearn.base import BaseEstimator
 from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 
 from src.baseline import BaselineMetroCuadrado
 
@@ -38,15 +41,114 @@ def modelo_minimo() -> Pipeline:
     return Pipeline([("preparacion", seleccion), ("regresion", LinearRegression())])
 
 
+def corregir_superficie_construida(datos: pd.DataFrame) -> pd.DataFrame:
+    """Corrige la superficie construida cuando es 0 o supera 500 m² (R9)."""
+    resultado = datos.copy()
+    superficie = resultado["superficie_construida"]
+    util = resultado["superficie_util"]
+    corregir = (superficie.eq(0) | superficie.gt(500)) & util.gt(0)
+    resultado.loc[corregir, "superficie_construida"] = util.loc[corregir]
+    return resultado
+
+
+def modelo_superficie_corregida() -> Pipeline:
+    """Aplica la corrección de superficie dentro del Pipeline de L1 (R9)."""
+    correccion = FunctionTransformer(
+        corregir_superficie_construida,
+        validate=False,
+        feature_names_out="one-to-one",
+    )
+    seleccion = ColumnTransformer([("numericas", "passthrough", VARIABLES_MINIMO)])
+    return Pipeline(
+        [
+            ("correccion_superficie", correccion),
+            ("preparacion", seleccion),
+            ("regresion", LinearRegression()),
+        ]
+    )
+
+
+def categoria_planta(valor: object) -> str:
+    """Convierte el valor de planta en una categoría acordada para T2 (R11)."""
+    if pd.isna(valor):
+        return "desconocido"
+
+    texto = str(valor).strip().casefold()
+    if texto in {"", "-", "nan"}:
+        return "desconocido"
+
+    categorias = {
+        "bajo": "baja",
+        "planta baja": "baja",
+        "bj": "baja",
+        "principal": "baja",
+        "pral": "baja",
+        "pral.": "baja",
+        "pr": "baja",
+        "entresuelo": "media",
+        "entlo": "media",
+        "entl.": "media",
+        "en": "media",
+        "ático": "alta",
+        "atico": "alta",
+        "at": "alta",
+        "casa": "casa",
+    }
+    if texto in categorias:
+        return categorias[texto]
+
+    coincidencia = re.fullmatch(r"(?:planta\s+)?(\d+)(?:º|a|ª\s+planta)?", texto)
+    if coincidencia is None:
+        return "desconocido"
+
+    numero = int(coincidencia.group(1))
+    if numero <= 2:
+        return "baja"
+    if numero <= 6:
+        return "media"
+    return "alta"
+
+
+def categorizar_planta(datos: pd.DataFrame) -> pd.DataFrame:
+    """Añade la categoría acordada a la columna planta dentro del Pipeline (R11)."""
+    resultado = datos.copy()
+    resultado["planta"] = resultado["planta"].map(categoria_planta)
+    return resultado
+
+
+def modelo_planta_categorizada() -> Pipeline:
+    """Añade la planta categorizada con one-hot al modelo mínimo (R11)."""
+    categorizacion = FunctionTransformer(
+        categorizar_planta,
+        validate=False,
+        feature_names_out="one-to-one",
+    )
+    seleccion = ColumnTransformer(
+        [
+            ("numericas", "passthrough", VARIABLES_MINIMO),
+            ("planta", OneHotEncoder(handle_unknown="ignore"), ["planta"]),
+        ]
+    )
+    return Pipeline(
+        [
+            ("categorizacion", categorizacion),
+            ("preparacion", seleccion),
+            ("regresion", LinearRegression()),
+        ]
+    )
+
+
 ESTRATEGIAS: list[Estrategia] = [
     Estrategia("baseline", "baseline",
                "€/m² mediano de la zona × superficie construida", BaselineMetroCuadrado),
     Estrategia("modelo_minimo", "minimo",
                "Regresión lineal con las 5 variables numéricas sin nulos, sin transformar", modelo_minimo),
-    # El agente añade aquí una estrategia por cada fila de SPECS.md §4, en el orden de las fases.
-    # El equipo no edita este fichero: escribe la fila en SPECS.md y pide la tarea al agente. Por ejemplo:
-    # Estrategia("l1_superficie_corregida", "limpieza", "Modelo mínimo con la superficie corregida",
-    #            l1_superficie_corregida, referencia="modelo_minimo"),
+    Estrategia("l1_superficie_corregida", "limpieza",
+               "Modelo mínimo con la superficie corregida",
+               modelo_superficie_corregida, referencia="modelo_minimo"),
+    Estrategia("t2_planta_categorizada", "transformacion",
+               "Añade a E1 la planta categorizada con one-hot",
+               modelo_planta_categorizada, referencia="modelo_minimo"),
 ]
 
 # La estrategia que se entrena como modelo final (uv run python -m src.entrenar).
