@@ -41,7 +41,7 @@ Cómo leemos los resultados: `src.experimentos` da el MAE de cada partición (`m
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | transformacion | Añade la zona como categoría | L1 | Mejora mucho: en Pedralbes el m² vale el triple que en Nou Barris |  |  |  |
 | T2 | transformacion | Añade a E1 la planta categorizada con one-hot | E1 | Añadir la categoría de planta reducirá el MAE frente a E1 porque la altura puede aportar información sobre el precio que las variables actuales no recogen | 124.411 € ± 3.790 € | 1.692 € · 5 de 5 | Aceptada |
-| T3 | transformacion | Añade a L1 la planta categorizada de T2 | L1 | Añadir la categoría de planta a L1 reducirá el MAE porque la altura puede aportar información sobre el precio además de la superficie corregida | | | |
+| T3 | transformacion | Añade a L1 la planta categorizada de T2 | L1 | Añadir la categoría de planta a L1 reducirá el MAE porque la altura puede aportar información sobre el precio además de la superficie corregida | 107.440 € ± 3.594 € | 358 € · 4 de 5 | Aceptada |
 
 ### Fase 3 · Variables nuevas
 
@@ -135,3 +135,4 @@ Cómo leemos los resultados: `src.experimentos` da el MAE de cada partición (`m
 ## 10. Decisiones
 - 2026-12-01 · Aceptamos L1 · R9-R10 · El MAE medio baja de 126.103 € (E1) a 107.797 € y mejora en 5 de 5 particiones.
 - 2026-12-01 · Aceptamos T2 · R11-R12 · El MAE medio baja de 126.103 € (E1) a 124.411 € y mejora en 5 de 5 particiones.
+- 2026-12-01 · Aceptamos T3 · R13-R14 · El MAE medio baja de 107.797 € (L1) a 107.440 € y mejora en 4 de 5 particiones.
