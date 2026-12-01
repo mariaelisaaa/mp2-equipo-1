@@ -53,6 +53,12 @@ Pistas:
 - [x] 7. Implementar T2 y compararla con E1 en `experimentos.csv`; el equipo decide si se acepta (R11-R12, CA5-CA8)
   - Agente: añadida la categorización y codificación one-hot dentro del Pipeline; CA5-CA8 pasan. El experimento mejora el MAE medio en 1.691,97 € y en 5 de 5 particiones; el equipo registró la aceptación en SPECS.md.
   - Verificado por:
+- [x] 8. Escribir los tests de aceptación de T3; una persona del equipo los revisa antes de implementar (R13-R14, CA12-CA13)
+  - Agente: añadidos CA12-CA13 en `tests/acceptance/test_t3.py`. Al escribirlos, CA12 fallaba porque T3 aún no existía y CA13 pasaba; el equipo aprobó los tests en la conversación.
+  - Verificado por:
+- [x] 9. Implementar T3 y compararla con L1 en `experimentos.csv`; el equipo decide si se acepta (R13-R14, CA12-CA13)
+  - Agente: combinadas las preparaciones de L1 y T2; los 9 tests dirigidos de limpieza y transformaciones pasan. `uv run pytest -q`: 17 pasan y fallan CM1, CM5 y CM6, pendientes de otras fases. Frente a L1, T3 reduce el MAE medio en 357,68 € y mejora en 4 de 5 particiones; decisión pendiente del equipo.
+  - Verificado por:
 
 ## Fase 3 · Variables nuevas (entre sesiones)
 

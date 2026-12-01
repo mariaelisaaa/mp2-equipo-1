@@ -51,17 +51,21 @@ def corregir_superficie_construida(datos: pd.DataFrame) -> pd.DataFrame:
     return resultado
 
 
-def modelo_superficie_corregida() -> Pipeline:
-    """Aplica la corrección de superficie dentro del Pipeline de L1 (R9)."""
-    correccion = FunctionTransformer(
+def transformador_superficie() -> FunctionTransformer:
+    """Crea el transformador de superficie usado por L1 y T3 (R9, R13)."""
+    return FunctionTransformer(
         corregir_superficie_construida,
         validate=False,
         feature_names_out="one-to-one",
     )
+
+
+def modelo_superficie_corregida() -> Pipeline:
+    """Aplica la corrección de superficie dentro del Pipeline de L1 (R9)."""
     seleccion = ColumnTransformer([("numericas", "passthrough", VARIABLES_MINIMO)])
     return Pipeline(
         [
-            ("correccion_superficie", correccion),
+            ("correccion_superficie", transformador_superficie()),
             ("preparacion", seleccion),
             ("regresion", LinearRegression()),
         ]
@@ -138,6 +142,12 @@ def modelo_planta_categorizada() -> Pipeline:
     )
 
 
+def modelo_planta_y_superficie_corregida() -> Pipeline:
+    """Combina la corrección de L1 con la preparación de planta de T2 (R13)."""
+    modelo_planta = modelo_planta_categorizada()
+    return Pipeline([("correccion_superficie", transformador_superficie()), *modelo_planta.steps])
+
+
 ESTRATEGIAS: list[Estrategia] = [
     Estrategia("baseline", "baseline",
                "€/m² mediano de la zona × superficie construida", BaselineMetroCuadrado),
@@ -149,6 +159,9 @@ ESTRATEGIAS: list[Estrategia] = [
     Estrategia("t2_planta_categorizada", "transformacion",
                "Añade a E1 la planta categorizada con one-hot",
                modelo_planta_categorizada, referencia="modelo_minimo"),
+    Estrategia("t3_planta_superficie_corregida", "transformacion",
+               "Añade a L1 la planta categorizada de T2",
+               modelo_planta_y_superficie_corregida, referencia="l1_superficie_corregida"),
 ]
 
 # La estrategia que se entrena como modelo final (uv run python -m src.entrenar).

@@ -41,6 +41,7 @@ Cómo leemos los resultados: `src.experimentos` da el MAE de cada partición (`m
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | transformacion | Añade la zona como categoría | L1 | Mejora mucho: en Pedralbes el m² vale el triple que en Nou Barris |  |  |  |
 | T2 | transformacion | Añade a E1 la planta categorizada con one-hot | E1 | Añadir la categoría de planta reducirá el MAE frente a E1 porque la altura puede aportar información sobre el precio que las variables actuales no recogen | 124.411 € ± 3.790 € | 1.692 € · 5 de 5 | Aceptada |
+| T3 | transformacion | Añade a L1 la planta categorizada de T2 | L1 | Añadir la categoría de planta a L1 reducirá el MAE porque la altura puede aportar información sobre el precio además de la superficie corregida | | | |
 
 ### Fase 3 · Variables nuevas
 
@@ -82,6 +83,8 @@ Cómo leemos los resultados: `src.experimentos` da el MAE de cada partición (`m
 - R10. Una estrategia de limpieza se acepta si mejora la referencia en al menos 4 de las 5 particiones y baja el MAE medio; si no cumple ambos requisitos, se descarta y la última aceptada sigue siendo E1.
 - R11. T2 añade a E1 la categoría de `planta`. Tras quitar espacios iniciales y finales y sin distinguir mayúsculas, reconoce números en las formas `3`, `3º`, `3a`, `3ª planta` y `Planta 3`: 0–2 es baja, 3–6 media y 7 o más alta. `Bajo`, `Planta baja`, `Bj`, `Principal`, `Pral`, `Pral.` y `PR` son baja; `Entresuelo`, `Entlo`, `Entl.` y `EN` son media; `Ático`, `Atico` y `At` son alta; `Casa` es casa. Los vacíos, `-`, `nan` y cualquier otro valor no reconocido son desconocido. La categoría se codifica con one-hot ajustado dentro del Pipeline; una categoría no vista durante el ajuste produce todos sus indicadores a 0.
 - R12. T2 se acepta si baja el MAE medio respecto a E1 y mejora en al menos 4 de las 5 particiones; si no, se descarta.
+- R13. T3 parte de L1 y añade la categorización y codificación one-hot de planta definidas en R11. Ambas preparaciones se aplican dentro del Pipeline. T3 se compara con L1 mediante las particiones 1–5.
+- R14. T3 se acepta si baja el MAE medio respecto a L1 y mejora en al menos 4 de las 5 particiones; si no, se descarta.
 
 **Cómo decidimos**
 
@@ -117,6 +120,8 @@ Cómo leemos los resultados: `src.experimentos` da el MAE de cada partición (`m
   [90, 90, 90, 90, 110] se acepta: mejora en 4 particiones y su media
   es 94. L1 con [90, 90, 90, 100, 100] se descarta: su media también
   es 94, pero solo mejora en 3 particiones.
+- CA12 (R13). Para una vivienda con superficie_construida 600, superficie_util 72 y planta 7ª planta, la preparación de T3 usa superficie_construida 72 y categoría de planta alta.
+- CA13 (R14). Si L1 tiene MAE [100, 100, 100, 100, 100], T3 con [90, 90, 90, 90, 110] se acepta: mejora en 4 particiones y su media es 94. T3 con [90, 90, 90, 100, 100] se descarta: su media también es 94, pero solo mejora en 3 particiones.
 
 **Vuestros criterios**
 
